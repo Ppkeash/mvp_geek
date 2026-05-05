@@ -85,11 +85,11 @@ const Card: FC<Props> = ({ item }) => {
         <Link href={itemLink}>
           <a className={styles.itemName}>{name}</a>
         </Link>
-        <div className="text-gray400">$ {price}</div>
+        <div className="text-faded-concrete">$ {price}</div>
         <button
           type="button"
           onClick={() => addOne!(item)}
-          className="uppercase font-bold text-sm sm:hidden"
+          className="uppercase font-bold text-sm sm:hidden text-electric-lime"
         >
           {t("add_to_cart")}
         </button>

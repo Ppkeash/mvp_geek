@@ -30,8 +30,8 @@ const Input: FC<Props> = ({
     type={type}
     readOnly={readOnly}
     className={`${
-      border !== "" ? border : "border-2 border-gray500"
-    } py-2 px-4 outline-none ${extraClass}`}
+      border !== "" ? border : "border border-electric-lime"
+    } py-2 px-4 outline-none bg-dark-card text-white placeholder-faded-concrete focus:ring-1 focus:ring-electric-lime ${extraClass}`}
     name={name}
     placeholder={placeholder}
     required={required}

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import axios from "axios";
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import { Menu } from "@headlessui/react";
@@ -7,85 +6,119 @@ import { useTranslations } from "next-intl";
 
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
-import Card from "../../components/Card/Card";
-import Pagination from "../../components/Util/Pagination";
-import { apiProductsType, itemType } from "../../context/cart/cart-types";
+import ProductCard from "../../components/Card/ProductCard";
+import AnimatedSection from "../../components/Util/AnimatedSection";
+import AnimatedTextReveal from "../../components/Util/AnimatedTextReveal";
 import DownArrow from "../../public/icons/DownArrow";
+import {
+  fetchProductos,
+  fetchProductosByTipo,
+  fetchFranquicias,
+  Producto,
+} from "../../lib/productService";
+import { franquicias as fallbackFranquicias } from "../../data/mockProducts";
 
 type OrderType = "latest" | "price" | "price-desc";
 
 type Props = {
-  items: itemType[];
-  page: number;
-  numberOfProducts: number;
+  items: Producto[];
+  category: string;
+  franquiciaFilter: string;
   orderby: OrderType;
+};
+
+// ── Map of category slugs to display names ──
+const categoryNames: Record<string, string> = {
+  all: "Todo el Catálogo",
+  "new-arrivals": "Novedades",
+  camisetas: "Camisetas",
+  hoodies: "Hoodies",
+  sacos: "Sacos",
+  joggers: "Joggers",
+  gorras: "Gorras",
+  accesorios: "Accesorios",
 };
 
 const ProductCategory: React.FC<Props> = ({
   items,
-  page,
-  numberOfProducts,
+  category,
+  franquiciaFilter,
   orderby,
 }) => {
   const t = useTranslations("Category");
-
   const router = useRouter();
-  const { category } = router.query;
-  const lastPage = Math.ceil(numberOfProducts / 10);
 
-  const capitalizedCategory =
-    category!.toString().charAt(0).toUpperCase() +
-    category!.toString().slice(1);
-
-  const firstIndex = page === 1 ? page : page * 10 - 9;
-  const lastIndex = page * 10;
+  const displayName = categoryNames[category] || category;
 
   return (
     <div>
       {/* ===== Head Section ===== */}
-      <Header title={`${capitalizedCategory} - Haru Fashion`} />
+      <Header title={`${displayName} - GEEK DROP`} />
 
       <main id="main-content">
         {/* ===== Breadcrumb Section ===== */}
-        <div className="bg-lightgreen h-16 w-full flex items-center">
+        <div className="bg-dark-surface h-16 w-full flex items-center border-b border-dark-border">
           <div className="app-x-padding app-max-width w-full">
-            <div className="breadcrumb">
+            <div className="breadcrumb text-faded-concrete">
               <Link href="/">
-                <a className="text-gray400">{t("home")}</a>
+                <a className="text-faded-concrete hover:text-electric-lime transition-colors">
+                  Inicio
+                </a>
               </Link>{" "}
-              / <span className="capitalize">{t(category as string)}</span>
+              /{" "}
+              <span className="capitalize text-white">{displayName}</span>
             </div>
           </div>
         </div>
 
         {/* ===== Heading & Filter Section ===== */}
         <div className="app-x-padding app-max-width w-full mt-8">
-          <h3 className="text-4xl mb-2 capitalize">{t(category as string)}</h3>
+          <AnimatedTextReveal
+            as="h1"
+            className="text-4xl mb-2 capitalize text-white font-display uppercase tracking-tight"
+          >
+            {displayName}
+          </AnimatedTextReveal>
           <div className="flex flex-col-reverse sm:flex-row gap-4 sm:gap-0 justify-between mt-4 sm:mt-6">
-            <span>
-              {t("showing_from_to", {
-                from: firstIndex,
-                to: numberOfProducts < lastIndex ? numberOfProducts : lastIndex,
-                all: numberOfProducts,
-              })}
+            <span className="text-faded-concrete">
+              Mostrando {items.length} producto{items.length !== 1 ? "s" : ""}
             </span>
-            {category !== "new-arrivals" && <SortMenu orderby={orderby} />}
+            <div className="flex gap-4">
+              {/* Franchise Filter */}
+              <FranquiciaFilter
+                currentFranquicia={franquiciaFilter}
+                category={category}
+              />
+              {/* Sort Menu */}
+              <SortMenu orderby={orderby} category={category} />
+            </div>
           </div>
         </div>
 
         {/* ===== Main Content Section ===== */}
-        <div className="app-x-padding app-max-width mt-3 mb-14">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-10 sm:gap-y-6 mb-10">
-            {items.map((item) => (
-              <Card key={item.id} item={item} />
-            ))}
-          </div>
-          {category !== "new-arrivals" && (
-            <Pagination
-              currentPage={page}
-              lastPage={lastPage}
-              orderby={orderby}
-            />
+        <div className="app-x-padding app-max-width mt-6 mb-14">
+          {items.length === 0 ? (
+            <div className="text-center py-20">
+              <span className="text-6xl block mb-4">🔍</span>
+              <p className="text-faded-concrete text-lg">
+                No se encontraron productos en esta categoría
+              </p>
+              <Link href="/product-category/all">
+                <a className="btn-pill-accent mt-6 inline-block">
+                  Ver todo el catálogo
+                </a>
+              </Link>
+            </div>
+          ) : (
+            <AnimatedSection
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-10 sm:gap-y-6 mb-10"
+              stagger={0.08}
+              yOffset={50}
+            >
+              {items.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </AnimatedSection>
           )}
         </div>
       </main>
@@ -99,82 +132,84 @@ const ProductCategory: React.FC<Props> = ({
 export const getServerSideProps: GetServerSideProps = async ({
   params,
   locale,
-  query: { page = 1, orderby = "latest" },
+  query: { page = 1, orderby = "latest", franquicia = "" },
 }) => {
-  const paramCategory = params!.category as string;
+  const category = params!.category as string;
 
-  const start = +page === 1 ? 0 : (+page - 1) * 10;
+  // Fetch products from Supabase (or fallback to mock)
+  let filtered: Producto[];
 
-  let numberOfProducts = 0;
+  if (category === "all" || category === "new-arrivals") {
+    filtered = await fetchProductos();
+  } else {
+    const categoryMap: Record<string, string> = {
+      camisetas: "Camiseta",
+      hoodies: "Hoodie",
+      sacos: "Saco",
+      joggers: "Jogger",
+      gorras: "Gorra",
+      accesorios: "Accesorios",
+    };
+    const tipoPrenda = categoryMap[category];
+    if (tipoPrenda) {
+      filtered = await fetchProductosByTipo(tipoPrenda);
+    } else {
+      filtered = await fetchProductos();
+    }
+  }
 
-  if (paramCategory !== "new-arrivals") {
-    const numberOfProductsResponse = await axios.get(
-      `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/products/count?category=${paramCategory}`
+  // Filter by franquicia
+  if (franquicia && typeof franquicia === "string" && franquicia !== "") {
+    filtered = filtered.filter(
+      (p) => p.franquicia.toLowerCase() === franquicia.toLowerCase()
     );
-    numberOfProducts = +numberOfProductsResponse.data.count;
-  } else {
-    numberOfProducts = 10;
   }
 
-  let order_by: string;
-
+  // Sort
   if (orderby === "price") {
-    order_by = "price";
+    filtered.sort((a, b) => a.precio - b.precio);
   } else if (orderby === "price-desc") {
-    order_by = "price.desc";
+    filtered.sort((a, b) => b.precio - a.precio);
   } else {
-    order_by = "createdAt.desc";
+    filtered.sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
   }
 
-  const reqUrl =
-    paramCategory === "new-arrivals"
-      ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/products?order_by=createdAt.desc&limit=10`
-      : `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/products?order_by=${order_by}&offset=${start}&limit=10&category=${paramCategory}`;
-
-  const res = await axios.get(reqUrl);
-
-  const fetchedProducts = res.data.data.map((product: apiProductsType) => ({
-    ...product,
-    img1: product.image1,
-    img2: product.image2,
-  }));
-
-  let items: apiProductsType[] = [];
-  fetchedProducts.forEach((product: apiProductsType) => {
-    items.push(product);
-  });
+  // Limit new-arrivals to latest 8
+  if (category === "new-arrivals") {
+    filtered = filtered.slice(0, 8);
+  }
 
   return {
     props: {
       messages: (await import(`../../messages/common/${locale}.json`)).default,
-      items,
-      numberOfProducts,
-      page: +page,
-      orderby,
+      items: filtered,
+      category,
+      franquiciaFilter: (franquicia as string) || "",
+      orderby: orderby as string,
     },
   };
 };
 
-const SortMenu: React.FC<{ orderby: OrderType }> = ({ orderby }) => {
-  const t = useTranslations("Navigation");
+// ── Franchise Filter Component ──
+const FranquiciaFilter: React.FC<{
+  currentFranquicia: string;
+  category: string;
+}> = ({ currentFranquicia, category }) => {
   const router = useRouter();
-  const { category } = router.query;
 
-  let currentOrder: string;
-
-  if (orderby === "price") {
-    currentOrder = "sort_by_price";
-  } else if (orderby === "price-desc") {
-    currentOrder = "sort_by_price_desc";
-  } else {
-    currentOrder = "sort_by_latest";
-  }
   return (
     <Menu as="div" className="relative">
-      <Menu.Button as="a" href="#" className="flex items-center capitalize">
-        {t(currentOrder)} <DownArrow />
+      <Menu.Button
+        as="a"
+        href="#"
+        className="flex items-center capitalize text-cyber-pink text-sm"
+      >
+        {currentFranquicia || "Franquicia"} <DownArrow />
       </Menu.Button>
-      <Menu.Items className="flex flex-col z-10 items-start text-xs sm:text-sm w-auto sm:right-0 absolute p-1 border border-gray200 bg-white mt-2 outline-none">
+      <Menu.Items className="flex flex-col z-10 items-start text-xs sm:text-sm w-auto right-0 absolute p-1 border border-dark-border bg-dark-card mt-2 outline-none max-h-60 overflow-y-auto">
         <Menu.Item>
           {({ active }) => (
             <button
@@ -183,50 +218,96 @@ const SortMenu: React.FC<{ orderby: OrderType }> = ({ orderby }) => {
                 router.push(`/product-category/${category}?orderby=latest`)
               }
               className={`${
-                active ? "bg-gray100 text-gray500" : "bg-white"
+                active
+                  ? "bg-dark-surface text-electric-lime"
+                  : "bg-dark-card text-faded-concrete"
               } py-2 px-4 text-left w-full focus:outline-none whitespace-nowrap ${
-                currentOrder === "sort_by_latest" && "bg-gray500 text-gray100"
+                !currentFranquicia && "bg-electric-lime text-black"
               }`}
             >
-              {t("sort_by_latest")}
+              Todas
             </button>
           )}
         </Menu.Item>
-        <Menu.Item>
-          {({ active }) => (
-            <button
-              type="button"
-              onClick={() =>
-                router.push(`/product-category/${category}?orderby=price`)
-              }
-              className={`${
-                active ? "bg-gray100 text-gray500" : "bg-white"
-              } py-2 px-4 text-left w-full focus:outline-none whitespace-nowrap ${
-                currentOrder === "sort_by_price" && "bg-gray500 text-gray100"
-              }`}
-            >
-              {t("sort_by_price")}
-            </button>
-          )}
-        </Menu.Item>
-        <Menu.Item>
-          {({ active }) => (
-            <button
-              type="button"
-              onClick={() =>
-                router.push(`/product-category/${category}?orderby=price-desc`)
-              }
-              className={`${
-                active ? "bg-gray100 text-gray500" : "bg-white"
-              } py-2 px-4 text-left w-full focus:outline-none whitespace-nowrap ${
-                currentOrder === "sort_by_price_desc" &&
-                "bg-gray500 text-gray100"
-              }`}
-            >
-              {t("sort_by_price_desc")}
-            </button>
-          )}
-        </Menu.Item>
+        {fallbackFranquicias.map((f) => (
+          <Menu.Item key={f}>
+            {({ active }) => (
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(
+                    `/product-category/${category}?franquicia=${encodeURIComponent(
+                      f
+                    )}`
+                  )
+                }
+                className={`${
+                  active
+                    ? "bg-dark-surface text-electric-lime"
+                    : "bg-dark-card text-faded-concrete"
+                } py-2 px-4 text-left w-full focus:outline-none whitespace-nowrap ${
+                  currentFranquicia === f && "bg-electric-lime text-black"
+                }`}
+              >
+                {f}
+              </button>
+            )}
+          </Menu.Item>
+        ))}
+      </Menu.Items>
+    </Menu>
+  );
+};
+
+// ── Sort Menu Component ──
+const SortMenu: React.FC<{ orderby: OrderType; category: string }> = ({
+  orderby,
+  category,
+}) => {
+  const router = useRouter();
+
+  let currentOrder: string;
+  if (orderby === "price") currentOrder = "Precio: menor a mayor";
+  else if (orderby === "price-desc") currentOrder = "Precio: mayor a menor";
+  else currentOrder = "Más recientes";
+
+  return (
+    <Menu as="div" className="relative">
+      <Menu.Button
+        as="a"
+        href="#"
+        className="flex items-center capitalize text-electric-lime text-sm"
+      >
+        {currentOrder} <DownArrow />
+      </Menu.Button>
+      <Menu.Items className="flex flex-col z-10 items-start text-xs sm:text-sm w-auto sm:right-0 absolute p-1 border border-dark-border bg-dark-card mt-2 outline-none">
+        {[
+          { key: "latest", label: "Más recientes" },
+          { key: "price", label: "Precio: menor a mayor" },
+          { key: "price-desc", label: "Precio: mayor a menor" },
+        ].map((option) => (
+          <Menu.Item key={option.key}>
+            {({ active }) => (
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(
+                    `/product-category/${category}?orderby=${option.key}`
+                  )
+                }
+                className={`${
+                  active
+                    ? "bg-dark-surface text-electric-lime"
+                    : "bg-dark-card text-faded-concrete"
+                } py-2 px-4 text-left w-full focus:outline-none whitespace-nowrap ${
+                  orderby === option.key && "bg-electric-lime text-black"
+                }`}
+              >
+                {option.label}
+              </button>
+            )}
+          </Menu.Item>
+        ))}
       </Menu.Items>
     </Menu>
   );

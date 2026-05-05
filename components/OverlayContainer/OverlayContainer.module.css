@@ -1,10 +1,12 @@
 .imgContainer {
   transition: opacity 5s;
   @apply relative overflow-hidden flex justify-center items-center;
+  border-radius: var(--radius-cards);
 }
 
 .imgContainer:hover .imgOverlay {
-  @apply absolute bg-gray500 opacity-50 h-full w-full top-0;
+  @apply absolute opacity-50 h-full w-full top-0;
+  background-color: var(--color-midnight-ink);
 }
 
 .img {
@@ -20,7 +22,6 @@
   right: 10%;
   bottom: 10%;
 }
-/* @apply w-4/5 h-4/5 absolute; */
 
 .imgContainer:hover .overlayBorder {
   transition: all 0.3s;
@@ -28,10 +29,8 @@
   transition-property: width, height;
   width: 80%;
   height: 80%;
-  border-left: 1px solid white;
-  /* border-right: 1px solid white; */
-  border-bottom: 1px solid white;
-  /* border-top: 1px solid white; */
+  border-left: 1px solid var(--color-electric-lime);
+  border-bottom: 1px solid var(--color-electric-lime);
 }
 
 .overlayBorder2 {
@@ -46,8 +45,6 @@
   transition-property: width, height;
   width: 80%;
   height: 80%;
-  /* border-left: 1px solid white; */
-  border-right: 1px solid white;
-  /* border-bottom: 1px solid white; */
-  border-top: 1px solid white;
+  border-right: 1px solid var(--color-electric-lime);
+  border-top: 1px solid var(--color-electric-lime);
 }

@@ -1,54 +1,51 @@
-import { useCallback, useEffect, useState } from "react";
-import { GetServerSideProps, GetStaticPaths, GetStaticProps } from "next";
-import { useRouter } from "next/router";
+import { GetServerSideProps } from "next";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 
 import Header from "../components/Header/Header";
 import Footer from "../components/Footer/Footer";
-import Card from "../components/Card/Card";
-import Pagination from "../components/Util/Pagination";
-import useWindowSize from "../components/Util/useWindowSize";
-import { apiProductsType, itemType } from "../context/cart/cart-types";
-import axios from "axios";
+import ProductCard from "../components/Card/ProductCard";
+import AnimatedSection from "../components/Util/AnimatedSection";
+import { searchProductos, Producto } from "../lib/productService";
 
 type Props = {
-  items: itemType[];
+  items: Producto[];
   searchWord: string;
 };
 
 const Search: React.FC<Props> = ({ items, searchWord }) => {
-  const t = useTranslations("Search");
-
   return (
     <div>
       {/* ===== Head Section ===== */}
-      <Header title={`Haru Fashion`} />
+      <Header title={`Buscar: ${searchWord} - GEEK DROP`} />
 
       <main id="main-content">
         {/* ===== Breadcrumb Section ===== */}
-        <div className="bg-lightgreen h-16 w-full flex items-center">
+        <div className="bg-dark-surface h-16 w-full flex items-center border-b border-dark-border">
           <div className="app-x-padding app-max-width w-full">
-            <div className="breadcrumb">
+            <div className="breadcrumb text-faded-concrete">
               <Link href="/">
-                <a className="text-gray400">{t("home")}</a>
+                <a className="text-faded-concrete hover:text-electric-lime transition-colors">
+                  Inicio
+                </a>
               </Link>{" "}
-              / <span>{t("search_results")}</span>
+              / <span className="text-white">Resultados de búsqueda</span>
             </div>
           </div>
         </div>
 
         {/* ===== Heading & Filter Section ===== */}
         <div className="app-x-padding app-max-width w-full mt-8">
-          <h1 className="text-3xl mb-2">
-            {t("search_results")}: &quot;{searchWord}&quot;
-          </h1>
+          <AnimatedTextReveal
+            as="h1"
+            className="text-3xl mb-2 font-display uppercase tracking-tight text-white"
+          >
+            Resultados: &quot;{searchWord}&quot;
+          </AnimatedTextReveal>
           {items.length > 0 && (
             <div className="flex justify-between mt-6">
-              <span>
-                {t("showing_results", {
-                  products: items.length,
-                })}
+              <span className="text-faded-concrete">
+                Mostrando {items.length} producto
+                {items.length !== 1 ? "s" : ""}
               </span>
             </div>
           )}
@@ -57,15 +54,25 @@ const Search: React.FC<Props> = ({ items, searchWord }) => {
         {/* ===== Main Content Section ===== */}
         <div className="app-x-padding app-max-width mt-3 mb-14">
           {items.length < 1 ? (
-            <div className="flex justify-center items-center h-72">
-              {t("no_result")}
+            <div className="flex flex-col justify-center items-center h-72">
+              <span className="text-4xl mb-4">🔍</span>
+              <p className="text-faded-concrete text-lg">
+                No se encontraron productos para &quot;{searchWord}&quot;
+              </p>
+              <Link href="/product-category/all">
+                <a className="btn-pill-accent mt-4">Ver todo el catálogo</a>
+              </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-10 sm:gap-y-6 mb-10">
+            <AnimatedSection
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-10 sm:gap-y-6 mb-10"
+              stagger={0.08}
+              yOffset={40}
+            >
               {items.map((item) => (
-                <Card key={item.id} item={item} />
+                <ProductCard key={item.id} product={item} />
               ))}
-            </div>
+            </AnimatedSection>
           )}
         </div>
       </main>
@@ -80,27 +87,16 @@ export const getServerSideProps: GetServerSideProps = async ({
   locale,
   query: { q = "" },
 }) => {
-  const res = await axios.get(
-    `${process.env.NEXT_PUBLIC_PROD_BACKEND_URL}/api/v1/products/search?q=${q}`
-  );
-  const fetchedProducts: apiProductsType[] = res.data.data.map(
-    (product: apiProductsType) => ({
-      ...product,
-      img1: product.image1,
-      img2: product.image2,
-    })
-  );
+  const searchTerm = (q as string).trim();
 
-  let items: apiProductsType[] = [];
-  fetchedProducts.forEach((product: apiProductsType) => {
-    items.push(product);
-  });
+  // Search from Supabase (or fallback to mock)
+  const items = searchTerm ? await searchProductos(searchTerm) : [];
 
   return {
     props: {
       messages: (await import(`../messages/common/${locale}.json`)).default,
       items,
-      searchWord: q,
+      searchWord: q as string,
     },
   };
 };

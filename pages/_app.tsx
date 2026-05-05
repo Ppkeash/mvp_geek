@@ -8,6 +8,7 @@ import { ProvideWishlist } from "../context/wishlist/WishlistProvider";
 import { ProvideAuth } from "../context/AuthContext";
 
 import "../styles/globals.css";
+import "../styles/admin.css";
 import "animate.css";
 import "nprogress/nprogress.css";
 

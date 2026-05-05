@@ -1,51 +1,60 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { GetStaticProps } from "next";
 
 import Header from "../components/Header/Header";
 import Footer from "../components/Footer/Footer";
 import LeftArrow from "../public/icons/LeftArrow";
-import Button from "../components/Buttons/Button";
-import GhostButton from "../components/Buttons/GhostButton";
-import { GetStaticProps } from "next";
-import { roundDecimal } from "../components/Util/utilFunc";
-import { useCart } from "../context/cart/CartProvider";
-import { useRouter } from "next/router";
+import WhatsAppCheckoutModal from "../components/Checkout/WhatsAppCheckoutModal";
+import AnimatedTextReveal from "../components/Util/AnimatedTextReveal";
+import { useCartStore } from "../store/cartStore";
+import { formatPrice } from "../data/mockProducts";
 
-// let w = window.innerWidth;
+const ShoppingCartPage = () => {
+  const { items, addItem, removeItem, deleteItem, clearCart, getTotal } =
+    useCartStore();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-const ShoppingCart = () => {
-  const t = useTranslations("CartWishlist");
-  const router = useRouter();
-  const [deli, setDeli] = useState("Pickup");
-  const { cart, addOne, removeItem, deleteItem, clearCart } = useCart();
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  let subtotal = 0;
+  const subtotal = mounted ? getTotal() : 0;
 
-  let deliFee = 0;
-  if (deli === "Yangon") {
-    deliFee = 2.0;
-  } else if (deli === "Others") {
-    deliFee = 7.0;
-  }
+  const handleAddOne = (item: typeof items[0]) => {
+    addItem({ ...item, cantidad: 1 });
+  };
+
+  const handleRemoveOne = (item: typeof items[0]) => {
+    removeItem(item.productoId, item.talla);
+  };
+
+  const handleDeleteItem = (item: typeof items[0]) => {
+    deleteItem(item.productoId, item.talla);
+  };
 
   return (
     <div>
       {/* ===== Head Section ===== */}
-      <Header title={`Shopping Cart - Haru Fashion`} />
+      <Header title="Carrito - GEEK DROP" />
 
       <main id="main-content">
-        {/* ===== Heading & Continue Shopping */}
-        <div className="app-max-width px-4 sm:px-8 md:px-20 w-full border-t-2 border-gray100">
-          <h1 className="text-2xl sm:text-4xl text-center sm:text-left mt-6 mb-2 animatee__animated animate__bounce">
-            {t("shopping_cart")}
-          </h1>
+        {/* ===== Heading & Continue Shopping ===== */}
+        <div className="app-max-width px-4 sm:px-8 md:px-20 w-full border-t border-dark-border">
+          <AnimatedTextReveal
+            as="h1"
+            className="text-2xl sm:text-4xl text-center sm:text-left mt-6 mb-2 font-display uppercase tracking-tight text-white"
+          >
+            🛒 Carrito de Compras
+          </AnimatedTextReveal>
           <div className="mt-6 mb-3">
             <Link href="/">
-              <a className="inline-block">
-                <LeftArrow size="sm" extraClass="inline-block" />{" "}
-                {t("continue_shopping")}
+              <a className="inline-flex items-center gap-2 text-faded-concrete hover:text-electric-lime transition-colors">
+                <LeftArrow size="sm" extraClass="inline-block" />
+                Seguir comprando
               </a>
             </Link>
           </div>
@@ -54,186 +63,183 @@ const ShoppingCart = () => {
         {/* ===== Cart Table Section ===== */}
         <div className="app-max-width px-4 sm:px-8 md:px-20 mb-14 flex flex-col lg:flex-row">
           <div className="h-full w-full lg:w-4/6 mr-4">
+            {/* Table */}
             <table className="w-full mb-6">
               <thead>
-                <tr className="border-t-2 border-b-2 border-gray200">
-                  <th className="font-normal text-left sm:text-center py-2 xl:w-72">
-                    {t("product_details")}
+                <tr className="border-t border-b border-dark-border">
+                  <th className="font-normal text-left sm:text-center py-3 text-faded-concrete text-sm uppercase tracking-wider">
+                    Producto
                   </th>
-                  <th
-                    className={`font-normal py-2 hidden sm:block ${
-                      cart.length === 0 ? "text-center" : "text-right"
-                    }`}
-                  >
-                    {t("unit_price")}
+                  <th className="font-normal py-3 hidden sm:table-cell text-right text-faded-concrete text-sm uppercase tracking-wider">
+                    Precio
                   </th>
-                  <th className="font-normal py-2">{t("quantity")}</th>
-                  <th className="font-normal py-2 text-right">{t("amount")}</th>
-                  <th
-                    className="font-normal py-2 text-right"
-                    style={{ minWidth: "3rem" }}
-                  ></th>
+                  <th className="font-normal py-3 text-faded-concrete text-sm uppercase tracking-wider">
+                    Cantidad
+                  </th>
+                  <th className="font-normal py-3 text-right text-faded-concrete text-sm uppercase tracking-wider">
+                    Total
+                  </th>
+                  <th className="font-normal py-3 text-right" style={{ minWidth: "3rem" }}></th>
                 </tr>
               </thead>
               <tbody>
-                {cart.length === 0 ? (
-                  <tr className="w-full text-center h-60 border-b-2 border-gray200">
-                    <td colSpan={5}>{t("cart_is_empty")}</td>
+                {(!mounted || items.length === 0) ? (
+                  <tr className="w-full text-center h-60 border-b border-dark-border">
+                    <td colSpan={5} className="text-faded-concrete">
+                      <div className="flex flex-col items-center justify-center">
+                        <span className="text-6xl mb-4">🛍️</span>
+                        <p className="text-lg">Tu carrito está vacío</p>
+                        <Link href="/product-category/all">
+                          <a className="btn-pill-accent mt-4 text-sm">
+                            Explorar catálogo
+                          </a>
+                        </Link>
+                      </div>
+                    </td>
                   </tr>
                 ) : (
-                  cart.map((item) => {
-                    subtotal += item.price * item.qty!;
-                    return (
-                      <tr className="border-b-2 border-gray200" key={item.id}>
-                        <td className="my-3 flex flex-col xl:flex-row items-start sm:items-center xl:space-x-2 text-center xl:text-left">
-                          <Link
-                            href={`/products/${encodeURIComponent(item.id)}`}
-                          >
-                            <a>
+                  items.map((item) => (
+                    <tr
+                      className="border-b border-dark-border"
+                      key={`${item.productoId}-${item.talla}`}
+                    >
+                      <td className="py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                        <Link href={`/products/${item.slug}`}>
+                          <a className="flex-shrink-0">
+                            <div
+                              className="w-20 h-24 relative overflow-hidden"
+                              style={{ borderRadius: "var(--radius-cards)" }}
+                            >
                               <Image
-                                src={item.img1 as string}
-                                alt={item.name}
-                                width={95}
-                                height={128}
-                                className="h-32 xl:mr-4"
+                                src={item.imagen}
+                                alt={item.nombre}
+                                layout="fill"
+                                objectFit="cover"
                               />
+                            </div>
+                          </a>
+                        </Link>
+                        <div>
+                          <Link href={`/products/${item.slug}`}>
+                            <a className="text-white hover:text-electric-lime transition-colors font-medium">
+                              {item.nombre}
                             </a>
                           </Link>
-                          <span>{item.name}</span>
-                        </td>
-                        <td className="text-right text-gray400 hidden sm:table-cell">
-                          $ {roundDecimal(item.price)}
-                        </td>
-                        <td>
-                          <div className="w-12 h-32 sm:h-auto sm:w-3/4 md:w-2/6 mx-auto flex flex-col-reverse sm:flex-row border border-gray300 sm:divide-x-2 divide-gray300">
-                            <div
-                              onClick={() => removeItem!(item)}
-                              className="h-full w-12 flex justify-center items-center cursor-pointer hover:bg-gray500 hover:text-gray100"
-                            >
-                              -
-                            </div>
-                            <div className="h-full w-12 flex justify-center items-center pointer-events-none">
-                              {item.qty}
-                            </div>
-                            <div
-                              onClick={() => addOne!(item)}
-                              className="h-full w-12 flex justify-center items-center cursor-pointer hover:bg-gray500 hover:text-gray100"
-                            >
-                              +
-                            </div>
-                          </div>
-                        </td>
-                        <td className="text-right text-gray400">
-                          $ {roundDecimal(item.price * item.qty!)}
-                          <br />
-                          <span className="text-xs">
-                            ($ {roundDecimal(item.price)})
-                          </span>
-                        </td>
-                        <td className="text-right" style={{ minWidth: "3rem" }}>
+                          <p className="text-gray300 text-xs mt-1">
+                            {item.franquicia} · Talla {item.talla}
+                          </p>
+                        </div>
+                      </td>
+                      <td className="text-right text-gray400 hidden sm:table-cell">
+                        {formatPrice(item.precio)}
+                      </td>
+                      <td>
+                        <div className="w-auto mx-auto flex border border-dark-border divide-x divide-dark-border">
                           <button
-                            onClick={() => deleteItem!(item)}
-                            type="button"
-                            className="outline-none text-gray300 hover:text-gray500 focus:outline-none text-4xl sm:text-2xl"
+                            onClick={() => handleRemoveOne(item)}
+                            className="w-10 h-10 flex items-center justify-center text-faded-concrete hover:bg-dark-card hover:text-electric-lime transition-colors"
+                            aria-label="Reducir cantidad"
                           >
-                            &#10005;
+                            −
                           </button>
-                        </td>
-                      </tr>
-                    );
-                  })
+                          <span className="w-10 h-10 flex items-center justify-center text-white">
+                            {item.cantidad}
+                          </span>
+                          <button
+                            onClick={() => handleAddOne(item)}
+                            className="w-10 h-10 flex items-center justify-center text-faded-concrete hover:bg-dark-card hover:text-electric-lime transition-colors"
+                            aria-label="Aumentar cantidad"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </td>
+                      <td className="text-right">
+                        <span className="text-electric-lime font-bold">
+                          {formatPrice(item.precio * item.cantidad)}
+                        </span>
+                      </td>
+                      <td className="text-right" style={{ minWidth: "3rem" }}>
+                        <button
+                          onClick={() => handleDeleteItem(item)}
+                          type="button"
+                          className="text-gray300 hover:text-crimson-glare focus:outline-none text-xl transition-colors"
+                          aria-label={`Eliminar ${item.nombre}`}
+                        >
+                          &#10005;
+                        </button>
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
-            <div>
-              <GhostButton
+
+            {mounted && items.length > 0 && (
+              <button
                 onClick={clearCart}
-                extraClass="hidden sm:inline-block"
+                className="text-sm text-gray300 hover:text-crimson-glare border border-dark-border px-4 py-2 transition-colors"
               >
-                {t("clear_cart")}
-              </GhostButton>
-            </div>
+                Vaciar carrito
+              </button>
+            )}
           </div>
-          <div className="h-full w-full lg:w-4/12 mt-10 lg:mt-0">
-            {/* Cart Totals */}
-            <div className="border border-gray500 divide-y-2 divide-gray200 p-6">
-              <h2 className="text-xl mb-3">{t("cart_totals")}</h2>
-              <div className="flex justify-between py-2">
-                <span className="uppercase">{t("subtotal")}</span>
-                <span>$ {roundDecimal(subtotal)}</span>
-              </div>
-              <div className="py-3">
-                <span className="uppercase">{t("delivery")}</span>
-                <div className="mt-3 space-y-2">
-                  <div className="flex justify-between">
-                    <div>
-                      <input
-                        type="radio"
-                        name="deli"
-                        value="Pickup"
-                        id="pickup"
-                        checked={deli === "Pickup"}
-                        onChange={() => setDeli("Pickup")}
-                      />{" "}
-                      <label htmlFor="pickup" className="cursor-pointer">
-                        {t("store_pickup")}
-                      </label>
-                    </div>
-                    <span>{t("free")}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <div>
-                      <input
-                        type="radio"
-                        name="deli"
-                        value="Yangon"
-                        id="ygn"
-                        checked={deli === "Yangon"}
-                        onChange={() => setDeli("Yangon")}
-                        // defaultChecked
-                      />{" "}
-                      <label htmlFor="ygn" className="cursor-pointer">
-                        {t("within_yangon")}
-                      </label>
-                    </div>
-                    <span>$ 2.00</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <div>
-                      <input
-                        type="radio"
-                        name="deli"
-                        value="Others"
-                        id="others"
-                        checked={deli === "Others"}
-                        onChange={() => setDeli("Others")}
-                      />{" "}
-                      <label htmlFor="others" className="cursor-pointer">
-                        {t("other_cities")}
-                      </label>
-                    </div>
-                    <span>$ 7.00</span>
-                  </div>
+
+          {/* Cart Totals Sidebar */}
+          {mounted && items.length > 0 && (
+            <div className="h-full w-full lg:w-4/12 mt-10 lg:mt-0">
+              <div
+                className="border border-dark-border p-6 space-y-4"
+                style={{ borderRadius: "var(--radius-cards)" }}
+              >
+                <h2 className="text-xl font-display uppercase tracking-tight text-white">
+                  Resumen
+                </h2>
+
+                <div className="border-t border-dark-border pt-4 flex justify-between">
+                  <span className="text-faded-concrete uppercase text-sm">Subtotal</span>
+                  <span className="text-white">{formatPrice(subtotal)}</span>
                 </div>
+
+                <div className="pt-2">
+                  <span className="text-faded-concrete uppercase text-sm">Envío</span>
+                  <p className="text-gray300 text-xs mt-1">
+                    📦 A coordinar por WhatsApp
+                  </p>
+                </div>
+
+                <div className="border-t border-dark-border pt-4 flex justify-between">
+                  <span className="text-white font-bold text-lg">Total</span>
+                  <span className="text-electric-lime font-bold text-xl">
+                    {formatPrice(subtotal)}
+                  </span>
+                </div>
+
+                <button
+                  onClick={() => setCheckoutOpen(true)}
+                  className="w-full btn-pill-accent justify-center text-center py-4 text-base"
+                  disabled={items.length < 1}
+                >
+                  📲 Pedir por WhatsApp
+                </button>
+
+                <p className="text-gray300 text-xs text-center">
+                  Tu pedido se enviará formateado a nuestro WhatsApp
+                </p>
               </div>
-              <div className="flex justify-between py-3">
-                <span>{t("grand_total")}</span>
-                <span>$ {roundDecimal(subtotal + deliFee)}</span>
-              </div>
-              <Button
-                value={t("proceed_to_checkout")}
-                size="xl"
-                extraClass="w-full"
-                onClick={() => router.push(`/checkout`)}
-                disabled={cart.length < 1 ? true : false}
-              />
             </div>
-          </div>
+          )}
         </div>
       </main>
 
       {/* ===== Footer Section ===== */}
       <Footer />
+
+      {/* ===== WhatsApp Checkout Modal ===== */}
+      <WhatsAppCheckoutModal
+        isOpen={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+      />
     </div>
   );
 };
@@ -246,4 +252,4 @@ export const getStaticProps: GetStaticProps = async ({ locale }) => {
   };
 };
 
-export default ShoppingCart;
+export default ShoppingCartPage;

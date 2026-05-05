@@ -2,8 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=Jost:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700;900&display=swap");
 @import "styles.css";
+@import "chainzoku.css";
+
+/* ============================================================
+   GLOBAL DARK THEME — Chainzoku Design System
+   Neon Cyberpunk Nightscape for GEEK DROP
+   ============================================================ */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-deep-shadow);
+    color: var(--color-ghost-white);
+    font-family: var(--font-neuehaasgrotdisp);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    overflow-x: hidden;
+  }
+
+  /* Global text selection */
+  ::selection {
+    background-color: var(--color-electric-lime);
+    color: var(--color-midnight-ink);
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-deep-shadow);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-electric-lime);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-cyber-pink);
+  }
+
+  /* Link defaults */
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  a:hover {
+    color: var(--color-electric-lime);
+  }
+
+  /* Headings */
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--color-ghost-white);
+    font-family: var(--font-druk-heavy);
+    letter-spacing: -0.02em;
+  }
+
+  /* Paragraph */
+  p, span {
+    color: var(--color-faded-concrete);
+  }
+}
 
 @layer components {
   .app-x-padding {
@@ -11,6 +81,52 @@
   }
   .app-max-width {
     @apply max-w-7xl mx-auto;
+  }
+
+  /* ── Chainzoku Section Divider ── */
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--color-electric-lime) 20%,
+      var(--color-cyber-pink) 80%,
+      transparent 100%
+    );
+    opacity: 0.3;
+  }
+
+  /* ── Neon Section Title ── */
+  .section-title {
+    font-family: var(--font-druk-heavy);
+    color: var(--color-ghost-white);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+  }
+
+  /* ── Chainzoku Pill Button ── */
+  .btn-pill-accent {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    background: var(--color-electric-lime);
+    color: var(--color-midnight-ink);
+    font-family: var(--font-neuehaasgrotdisp);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: 9999px;
+    padding: var(--spacing-12) var(--spacing-40);
+    cursor: pointer;
+    transition: box-shadow 0.3s ease, transform 0.15s ease;
+  }
+
+  .btn-pill-accent:hover {
+    box-shadow: 0 0 20px rgba(205, 251, 82, 0.4);
+    transform: translateY(-1px);
   }
 }
 
@@ -28,157 +144,36 @@
   }
 }
 
+/* ── NProgress bar override for dark theme ── */
+#nprogress .bar {
+  background: var(--color-electric-lime) !important;
+  height: 3px !important;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px var(--color-electric-lime), 0 0 5px var(--color-electric-lime) !important;
+}
+
+#nprogress .spinner-icon {
+  border-top-color: var(--color-electric-lime) !important;
+  border-left-color: var(--color-electric-lime) !important;
+}
+
+/* ── Toggle switch override ── */
 .toggle-checkbox:checked {
-  @apply: right-0 border-gray500;
   right: 0;
-  border-color: #282828;
+  border-color: var(--color-electric-lime);
 }
 .toggle-checkbox:checked + .toggle-label {
-  @apply: bg-gray500;
-  background-color: #282828;
-}
-/* @layer utilities { */
-/* .carousel {
-    position: relative;
-    box-shadow: 0px 1px 6px rgba(0, 0, 0, 0.64);
-  }
-
-  .carousel-inner {
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-  }
-
-  .carousel-open:checked + .carousel-item {
-    position: static;
-    opacity: 100;
-  }
-
-  .carousel-item {
-    position: absolute;
-    opacity: 0;
-    -webkit-transition: opacity 0.6s ease-out;
-    transition: opacity 0.6s ease-out;
-  }
-
-  .carousel-item img {
-    display: block;
-    height: auto;
-    max-width: 100%;
-  }
-
-  .carousel-control {
-    background: rgba(0, 0, 0, 0.28);
-    border-radius: 50%;
-    color: #fff;
-    cursor: pointer;
-    display: none;
-    font-size: 40px;
-    height: 40px;
-    line-height: 35px;
-    position: absolute;
-    top: 50%;
-    -webkit-transform: translate(0, -50%);
-    cursor: pointer;
-    -ms-transform: translate(0, -50%);
-    transform: translate(0, -50%);
-    text-align: center;
-    width: 40px;
-    z-index: 10;
-  }
-
-  .carousel-control.prev {
-    left: 2%;
-  }
-
-  .carousel-control.next {
-    right: 2%;
-  }
-
-  .carousel-control:hover {
-    background: rgba(0, 0, 0, 0.8);
-    color: #aaaaaa;
-  }
-
-  #carousel-1:checked ~ .control-1,
-  #carousel-2:checked ~ .control-2,
-  #carousel-3:checked ~ .control-3 {
-    display: block;
-  }
-
-  .carousel-indicators {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    position: absolute;
-    bottom: 2%;
-    left: 0;
-    right: 0;
-    text-align: center;
-    z-index: 10;
-  }
-
-  .carousel-indicators li {
-    display: inline-block;
-    margin: 0 5px;
-  }
-
-  .carousel-bullet {
-    color: #fff;
-    cursor: pointer;
-    display: block;
-    font-size: 35px;
-  }
-
-  .carousel-bullet:hover {
-    color: #aaaaaa;
-  }
-
-  #carousel-1:checked
-    ~ .control-1
-    ~ .carousel-indicators
-    li:nth-child(1)
-    .carousel-bullet,
-  #carousel-2:checked
-    ~ .control-2
-    ~ .carousel-indicators
-    li:nth-child(2)
-    .carousel-bullet,
-  #carousel-3:checked
-    ~ .control-3
-    ~ .carousel-indicators
-    li:nth-child(3)
-    .carousel-bullet {
-    color: #428bca;
-  }
-
-  #title {
-    width: 100%;
-    position: absolute;
-    padding: 0px;
-    margin: 0px auto;
-    text-align: center;
-    font-size: 27px;
-    color: rgba(255, 255, 255, 1);
-    font-family: "Open Sans", sans-serif;
-    z-index: 9999;
-    text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.33),
-      -1px 0px 2px rgba(255, 255, 255, 0);
-  } */
-/* } */
-/* html,
-body {
-  padding: 0;
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
-    Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+  background-color: var(--color-electric-lime);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* ── Reduced Motion preference ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
-
-* {
-  box-sizing: border-box;
-} */

@@ -4,12 +4,13 @@ html {
 
 .swiper-button-prev::after,
 .swiper-button-next::after {
-  color: #282828;
+  color: var(--color-electric-lime);
   font-size: 1.5rem !important;
   font-weight: bold;
   padding: 0.5rem 0.875rem;
   border-radius: 100%;
-  background-color: #ddd;
+  background-color: var(--color-deep-shadow);
+  border: 1px solid var(--color-electric-lime);
 }
 
 .swiper-button-prev::after {
@@ -39,13 +40,9 @@ html {
   width: 1rem !important;
   border-radius: 0 !important;
   height: 0.35rem !important;
+  background-color: var(--color-faded-concrete) !important;
 }
 
 .swiper-pagination-bullet-active {
-  background-color: #282828 !important;
+  background-color: var(--color-electric-lime) !important;
 }
-
-/* .swiper-slide {
-  width: 100% !important;
-  margin: auto !important;
-} */

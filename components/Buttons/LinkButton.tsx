@@ -34,11 +34,9 @@ const LinkButton: FC<Props> = ({
       <a
         role="button"
         aria-label={aria_label}
-        className={`bg-white group text-center inline-block cursor-pointe ${
-          inverted
-            ? "hover:bg-gray500 hover:text-gray100"
-            : "hover:text-gray400"
-        } ${!noBorder && "border border-gray500"} ${btnSize} ${extraClass}`}
+        className={`bg-electric-lime text-black font-bold uppercase tracking-wider text-sm group text-center inline-block cursor-pointer hover:shadow-neon-lime transition-all duration-200 ${
+          !noBorder && "border border-electric-lime"
+        } ${btnSize} ${extraClass}`}
       >
         {children}
       </a>

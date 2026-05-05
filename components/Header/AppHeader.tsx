@@ -7,14 +7,13 @@ type Props = {
   keywords?: string;
 };
 
-// "Discover affordable and fashionable men's and women's clothing online at Haru Fashion. Free Returns ✓ 1000+ New Arrivals Dropped Daily."
 const defaultDesc =
-  "Haru Fashion e-commerce developed with Next.JS. Coded with 🖤 by Sat Naing (satnaing.dev).";
+  "GEEK DROP: Tu tienda de ropa anime y geek con estilo cyberpunk. Ediciones limitadas de streetwear.";
 const defaultKeywords =
-  "Haru Fashion, Online Shop, E-commerce, Sat Naing, NextJS";
+  "GEEK DROP, Ropa Anime, Streetwear, Cyberpunk Fashion, Geek Clothing, E-commerce Colombia";
 
 const AppHeader: React.FC<Props> = ({
-  title = "Haru Fashion",
+  title = "GEEK DROP — Ropa Anime & Streetwear",
   desc = defaultDesc,
   keywords = defaultKeywords,
 }) => {

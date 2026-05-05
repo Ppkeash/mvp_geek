@@ -1,5 +1,10 @@
+/* Footer — Chainzoku Dark Theme */
 .footerHead {
-  @apply text-gray400 text-lg mb-1 md:mb-3;
+  @apply text-lg mb-1 md:mb-3;
+  color: var(--color-electric-lime);
+  font-family: var(--font-druk-heavy);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .column {
@@ -7,16 +12,22 @@
 }
 
 .column a:hover {
-  @apply text-gray400 underline;
+  color: var(--color-electric-lime);
+  text-decoration: none;
 }
 
 .column a,
 .column span {
   @apply py-2;
+  color: var(--color-faded-concrete);
+  font-size: 14px;
+  transition: color 0.2s ease;
 }
 
 .footerContainer {
-  @apply border-t-2 border-gray100 py-16;
+  @apply py-16;
+  background-color: var(--color-midnight-ink);
+  border-top: 1px solid var(--color-electric-lime);
 }
 
 .footerContents {
@@ -28,9 +39,19 @@
 }
 
 .bottomFooter {
-  @apply border-2 py-1 text-xs border-gray200 text-gray400;
+  @apply py-1 text-xs;
+  background-color: var(--color-midnight-ink);
+  color: var(--color-faded-concrete);
+  border-top: 1px solid rgba(205, 251, 82, 0.15);
+  border-bottom: none;
 }
 
 .bottomFooter a {
   @apply ml-4;
+  color: var(--color-faded-concrete);
+  transition: color 0.2s ease;
+}
+
+.bottomFooter a:hover {
+  color: var(--color-electric-lime);
 }

@@ -1,0 +1,428 @@
+/* ============================================================
+   HERO CYBERPUNK — Chainzoku Design System
+   Full-bleed nightscape hero. No shadows. Hard borders only.
+   ============================================================ */
+
+/* ── Hero Container ── */
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--color-midnight-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Gradient atmosphere overlay */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(162, 182, 207, 0.15) 0%,
+    rgba(0, 0, 0, 0.0) 40%,
+    rgba(0, 0, 0, 0.95) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── Scan-line grid effect (cyberpunk atmosphere) ── */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(205, 251, 82, 0.015) 2px,
+      rgba(205, 251, 82, 0.015) 4px
+    );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ── Grid Layout ── */
+.heroGrid {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1440px;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--spacing-40) var(--spacing-20);
+  gap: var(--element-gap);
+}
+
+@media (min-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    padding: var(--spacing-40) var(--spacing-100);
+    gap: 0;
+  }
+}
+
+/* ── Top Bar ── */
+.topBar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--spacing-16);
+  border-bottom: 1px solid rgba(255, 255, 247, 0.08);
+}
+
+.topLabel {
+  font-family: var(--font-neuehaasgrotdisp);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-faded-concrete);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.topAccent {
+  color: var(--color-electric-lime);
+}
+
+/* ── Content Column ── */
+.contentCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--spacing-40);
+  padding: var(--spacing-40) 0;
+}
+
+/* ── Titular Masivo ── */
+.headline {
+  font-family: var(--font-druk-heavy);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-ghost-white);
+  text-transform: uppercase;
+  line-height: 0.8;
+  letter-spacing: -0.0200em;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+
+  /* Mobile: display-md scale */
+  font-size: clamp(80px, 18vw, 177px);
+}
+
+@media (min-width: 1024px) {
+  .headline {
+    font-size: var(--text-display-lg);
+    letter-spacing: var(--tracking-display-lg);
+  }
+}
+
+@media (min-width: 1440px) {
+  .headline {
+    font-size: var(--text-display);
+    letter-spacing: var(--tracking-display);
+  }
+}
+
+/* ── Character Line Mask (for GSAP clip reveal) ── */
+.headlineLine {
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+
+.headlineChar {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* ── Electric Lime accent stroke on first word ── */
+.headlineAccent {
+  -webkit-text-stroke: 2px var(--color-electric-lime);
+  -webkit-text-fill-color: transparent;
+}
+
+@media (min-width: 1024px) {
+  .headlineAccent {
+    -webkit-text-stroke: 3px var(--color-electric-lime);
+  }
+}
+
+/* ── Subtitle ── */
+.subtitle {
+  font-family: var(--font-neuehaasgrotdisp);
+  font-size: var(--text-subheading);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-faded-concrete);
+  line-height: var(--leading-subheading);
+  letter-spacing: -0.0200em;
+  max-width: 420px;
+}
+
+/* ── Pill Accent Button ── */
+.ctaButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-12);
+  background: var(--color-electric-lime);
+  color: var(--color-midnight-ink);
+  font-family: var(--font-neuehaasgrotdisp);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: none;
+  border-radius: 9999px;
+  padding: var(--spacing-16) var(--spacing-40);
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+  transition: none; /* GSAP handles all transitions */
+}
+
+.ctaButton:focus-visible {
+  outline: 2px solid var(--color-electric-lime);
+  outline-offset: 4px;
+}
+
+/* Arrow icon inside button */
+.ctaArrow {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  transition: transform 0.15s ease;
+}
+
+/* Glitch overlay for hover */
+.ctaGlitch {
+  position: absolute;
+  inset: 0;
+  background: var(--color-cyber-pink);
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* ── Image Column ── */
+.imageCol {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 400px;
+}
+
+@media (min-width: 1024px) {
+  .imageCol {
+    min-height: unset;
+    align-items: center;
+    justify-content: flex-end;
+  }
+}
+
+/* Image reveal mask */
+.imageWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  clip-path: inset(0 100% 0 0);
+  will-change: clip-path;
+}
+
+.imageWrapper img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Decorative border accent on image */
+.imageBorder {
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-electric-lime);
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* ── Bottom Bar ── */
+.bottomBar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--spacing-16);
+  border-top: 1px solid rgba(255, 255, 247, 0.08);
+  gap: var(--spacing-20);
+  flex-wrap: wrap;
+}
+
+.bottomStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bottomStatValue {
+  font-family: var(--font-druk-heavy);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-electric-lime);
+  line-height: 0.8;
+  letter-spacing: -0.0200em;
+}
+
+.bottomStatLabel {
+  font-family: var(--font-neuehaasgrotdisp);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-faded-concrete);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Floating decorative elements ── */
+.decoGrid {
+  position: absolute;
+  top: 20%;
+  left: 5%;
+  width: 120px;
+  height: 120px;
+  border: 1px solid rgba(205, 251, 82, 0.08);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.decoGrid::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(205, 251, 82, 0.06);
+}
+
+.decoGrid::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(205, 251, 82, 0.06);
+}
+
+.decoCross {
+  position: absolute;
+  bottom: 25%;
+  right: 8%;
+  width: 60px;
+  height: 60px;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.decoCross::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-cyber-pink);
+  opacity: 0.3;
+}
+
+.decoCross::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-cyber-pink);
+  opacity: 0.3;
+}
+
+/* ── Scroll indicator ── */
+.scrollIndicator {
+  position: absolute;
+  bottom: var(--spacing-40);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-8);
+  opacity: 0;
+  will-change: opacity;
+}
+
+.scrollLine {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(
+    to bottom,
+    var(--color-electric-lime),
+    transparent
+  );
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+.scrollText {
+  font-family: var(--font-neuehaasgrotdisp);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-faded-concrete);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
+}
+
+@keyframes scrollPulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scaleY(0.6);
+    transform-origin: top;
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+}
+
+/* ── Noise texture overlay ── */
+.noiseOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}

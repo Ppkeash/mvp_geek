@@ -1,35 +1,27 @@
-import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 
 import AppHeader from "../components/Header/AppHeader";
 import { GetStaticProps } from "next";
 
 const ComingSoon = () => {
-  const t = useTranslations("Others");
   return (
     <>
-      <AppHeader title="Coming Soon!" />
-      <div className="flex flex-col h-screen justify-center items-center">
-        <h1 className="text-3xl tracking-wider leading-10">
-          {t("coming_soon")}
+      <AppHeader title="Próximamente - GEEK DROP" />
+      <div
+        className="flex flex-col h-screen justify-center items-center"
+        style={{ backgroundColor: "var(--color-deep-shadow)" }}
+      >
+        <span className="text-6xl mb-4">🚧</span>
+        <h1 className="text-3xl text-white font-display uppercase mb-2">
+          Próximamente
         </h1>
-        <h2 className="text-2xl text-gray500 mt-2">
-          {t("page_not_created_msg")}
-        </h2>
-        <Image
-          src="/bg-img/coding.svg"
-          alt="Not created yet"
-          width={400}
-          height={300}
-        />
-        <span className="text-gray400">
-          {t("go_back_to")}{" "}
-          <Link href="/">
-            <a className="underline font-bold hover:text-gray500">home page</a>
-          </Link>
-          ?
-        </span>
+        <p className="text-faded-concrete mb-6 text-center px-4 max-w-md">
+          Esta sección está en construcción. Estamos trabajando para traerte
+          algo increíble muy pronto.
+        </p>
+        <Link href="/">
+          <a className="btn-pill-accent">Volver al Inicio</a>
+        </Link>
       </div>
     </>
   );

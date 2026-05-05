@@ -1,14 +1,14 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { gsap, prefersReducedMotion } from "../Util/gsapUtils";
 
 import TopNav from "./TopNav";
 import WhistlistIcon from "../../public/icons/WhistlistIcon";
 import UserIcon from "../../public/icons/UserIcon";
 import AuthForm from "../Auth/AuthForm";
 import SearchForm from "../SearchForm/SearchForm";
-import CartItem from "../CartItem/CartItem";
+import CartSidebar from "../CartItem/CartSidebar";
 import Menu from "../Menu/Menu";
 import AppHeader from "./AppHeader";
 import { useWishlist } from "../../context/wishlist/WishlistProvider";
@@ -24,18 +24,18 @@ const Header: React.FC<Props> = ({ title }) => {
   const { wishlist } = useWishlist();
   const [animate, setAnimate] = useState("");
   const [scrolled, setScrolled] = useState<boolean>(false);
-  const [didMount, setDidMount] = useState<boolean>(false); // to disable Can't perform a React state Warning
+  const [didMount, setDidMount] = useState<boolean>(false);
 
-  // Calculate Number of Wishlist
+  const navRef = useRef<HTMLElement>(null);
+  const navItemsRef = useRef<HTMLDivElement>(null);
+
   let noOfWishlist = wishlist.length;
 
-  // Animate Wishlist Number
   const handleAnimate = useCallback(() => {
     if (noOfWishlist === 0) return;
     setAnimate("animate__animated animate__headShake");
   }, [noOfWishlist, setAnimate]);
 
-  // Set animate when no of wishlist changes
   useEffect(() => {
     handleAnimate();
     setTimeout(() => {
@@ -55,86 +55,132 @@ const Header: React.FC<Props> = ({ title }) => {
   useEffect(() => {
     setDidMount(true);
     window.addEventListener("scroll", handleScroll);
-    return () => setDidMount(false);
+    return () => {
+      setDidMount(false);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, [handleScroll]);
+
+  // ── GSAP: Nav items stagger entrance ──
+  useEffect(() => {
+    if (!didMount || !navItemsRef.current || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const leftItems = navItemsRef.current!.querySelectorAll(`.${styles.leftMenu} li`);
+      const rightItems = navItemsRef.current!.querySelectorAll(`.${styles.rightMenu} li`);
+
+      // Stagger left nav items
+      if (leftItems.length > 0) {
+        gsap.fromTo(
+          leftItems,
+          { y: -15, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            stagger: 0.08,
+            ease: "power4.out",
+            delay: 0.3,
+          }
+        );
+      }
+
+      // Stagger right nav items
+      if (rightItems.length > 0) {
+        gsap.fromTo(
+          rightItems,
+          { y: -15, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            stagger: 0.08,
+            ease: "power4.out",
+            delay: 0.5,
+          }
+        );
+      }
+    }, navItemsRef);
+
+    return () => ctx.revert();
+  }, [didMount]);
 
   if (!didMount) {
     return null;
   }
   return (
     <>
-      {/* ===== <head> section ===== */}
       <AppHeader title={title} />
 
-      {/* ===== Skip to main content button ===== */}
       <a
         href="#main-content"
-        className="whitespace-nowrap absolute z-50 left-4 opacity-90 rounded-md bg-white px-4 py-3 transform -translate-y-40 focus:translate-y-0 transition-all duration-300"
+        className="whitespace-nowrap absolute z-50 left-4 opacity-90 rounded-md bg-electric-lime text-black px-4 py-3 font-bold transform -translate-y-40 focus:translate-y-0 transition-all duration-300"
       >
         {t("skip_to_main_content")}
       </a>
 
-      {/* ===== Top Navigation ===== */}
       <TopNav />
 
-      {/* ===== Main Navigation ===== */}
       <nav
+        ref={navRef}
         className={`${
-          scrolled ? "bg-white sticky top-0 shadow-md z-50" : "bg-transparent"
-        } w-full z-50 h-20 relative`}
+          scrolled
+            ? "bg-dark-surface bg-opacity-95 backdrop-filter backdrop-blur-sm sticky top-0 shadow-neon-lime z-50 border-b border-dark-border"
+            : "bg-transparent"
+        } w-full z-50 h-20 relative transition-all duration-300`}
       >
         <div className="app-max-width w-full">
           <div
+            ref={navItemsRef}
             className={`flex justify-between align-baseline app-x-padding ${styles.mainMenu}`}
           >
-            {/* Hamburger Menu and Mobile Nav */}
             <div className="flex-1 lg:flex-0 lg:hidden">
               <Menu />
             </div>
 
-            {/* Left Nav */}
             <ul className={`flex-0 lg:flex-1 flex ${styles.leftMenu}`}>
               <li>
-                <Link href={`/product-category/men`}>
-                  <a>{t("men")}</a>
+                <Link href={`/product-category/all`}>
+                  <a className="text-faded-concrete hover:text-electric-lime transition-colors duration-200 uppercase tracking-wider text-sm font-medium">
+                    Catálogo
+                  </a>
                 </Link>
               </li>
               <li>
-                <Link href={`/product-category/women`}>
-                  <a>{t("women")}</a>
+                <Link href={`/product-category/camisetas`}>
+                  <a className="text-faded-concrete hover:text-electric-lime transition-colors duration-200 uppercase tracking-wider text-sm font-medium">
+                    Camisetas
+                  </a>
                 </Link>
               </li>
               <li>
-                <Link href="/product-category/bags">
-                  <a>{t("bags")}</a>
+                <Link href="/product-category/hoodies">
+                  <a className="text-faded-concrete hover:text-electric-lime transition-colors duration-200 uppercase tracking-wider text-sm font-medium">
+                    Hoodies
+                  </a>
                 </Link>
               </li>
               <li>
-                <Link href="/coming-soon">
-                  <a>{t("blogs")}</a>
+                <Link href="/product-category/new-arrivals">
+                  <a className="text-faded-concrete hover:text-electric-lime transition-colors duration-200 uppercase tracking-wider text-sm font-medium">
+                    Novedades
+                  </a>
                 </Link>
               </li>
             </ul>
 
-            {/* Haru Logo */}
             <div className="flex-1 flex justify-center items-center cursor-pointer">
               <div className="w-32 h-auto">
                 <Link href="/">
                   <a>
-                    <Image
-                      className="justify-center"
-                      src="/logo.svg"
-                      alt="Picture of the author"
-                      width={220}
-                      height={50}
-                      layout="responsive"
-                    />
+                    <span className="font-display text-3xl text-white tracking-tight">
+                      GEEK<span className="text-electric-lime">DROP</span>
+                    </span>
                   </a>
                 </Link>
               </div>
             </div>
 
-            {/* Right Nav */}
             <ul className={`flex-1 flex justify-end ${styles.rightMenu}`}>
               <li>
                 <SearchForm />
@@ -146,26 +192,24 @@ const Header: React.FC<Props> = ({ title }) => {
               </li>
               <li>
                 <Link href="/wishlist" passHref>
-                  {/* <a className="relative" aria-label="Wishlist"> */}
                   <button
                     type="button"
-                    className="relative"
+                    className="relative text-faded-concrete hover:text-electric-lime transition-colors"
                     aria-label="Wishlist"
                   >
                     <WhistlistIcon />
                     {noOfWishlist > 0 && (
                       <span
-                        className={`${animate} absolute text-xs -top-3 -right-3 bg-gray500 text-gray100 py-1 px-2 rounded-full`}
+                        className={`${animate} absolute text-xs -top-3 -right-3 bg-electric-lime text-black py-1 px-2 rounded-full font-bold`}
                       >
                         {noOfWishlist}
                       </span>
                     )}
                   </button>
-                  {/* </a> */}
                 </Link>
               </li>
               <li>
-                <CartItem />
+                <CartSidebar />
               </li>
             </ul>
           </div>

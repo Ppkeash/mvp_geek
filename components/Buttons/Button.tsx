@@ -31,10 +31,10 @@ const Button: FC<Props> = ({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`text-xl sm:text-base ${btnSize} border border-gray500 ${
+      className={`text-xl sm:text-base ${btnSize} border border-electric-lime ${
         disabled
-          ? "bg-gray400 text-gray300 cursor-not-allowed"
-          : "bg-gray500 text-gray100 hover:text-gray300"
+          ? "bg-dark-card text-gray300 cursor-not-allowed border-dark-border"
+          : "bg-transparent text-electric-lime hover:bg-electric-lime hover:text-black transition-all duration-200"
       } ${extraClass}`}
     >
       {value} <span className="ml-1">{children}</span>

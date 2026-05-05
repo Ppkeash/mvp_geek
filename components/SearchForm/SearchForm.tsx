@@ -1,23 +1,16 @@
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { useTranslations } from "next-intl";
-
-import SearchIcon from "../../public/icons/SearchIcon";
-import axios from "axios";
-import { apiProductsType } from "../../context/cart/cart-types";
-import { itemType } from "../../context/wishlist/wishlist-type";
-import Card from "../Card/Card";
-import Loading from "../../public/icons/Loading";
-import GhostButton from "../Buttons/GhostButton";
 import { useRouter } from "next/router";
 
+import SearchIcon from "../../public/icons/SearchIcon";
+import ProductCard from "../Card/ProductCard";
+import { mockProductos, Producto } from "../../data/mockProducts";
+
 export default function SearchForm() {
-  const t = useTranslations("Navigation");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-  const [searchItems, setSearchItems] = useState<itemType[]>([]);
-  const [isFetching, setIsFetching] = useState(false);
+  const [searchItems, setSearchItems] = useState<Producto[]>([]);
   const [noResult, setNoResult] = useState(false);
   const [moreThanFour, setMoreThanFour] = useState(false);
 
@@ -32,36 +25,29 @@ export default function SearchForm() {
     setOpen(true);
   }
 
-  useEffect(() => {
-    if (!isFetching) return;
-    const fetchData = async () => {
-      const res = await axios.get(
-        `${process.env.NEXT_PUBLIC_PROD_BACKEND_URL}/api/v1/products/search?q=${searchValue}`
-      );
-      const fetchedProducts: apiProductsType[] = res.data.data.map(
-        (product: apiProductsType) => ({
-          ...product,
-          img1: product.image1,
-          img2: product.image2,
-        })
-      );
-      if (fetchedProducts.length < 1) setNoResult(true);
-      fetchedProducts.map((product, index) => {
-        if (index < 4) {
-          setSearchItems((prevProduct) => [...prevProduct, product]);
-        } else {
-          setMoreThanFour(true);
-        }
-      });
-      setIsFetching(false);
-    };
-    fetchData();
-  }, [isFetching, searchValue]);
-
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSearchItems([]);
-    setIsFetching(true);
+    const term = searchValue.toLowerCase().trim();
+    if (!term) return;
+
+    const results = mockProductos.filter(
+      (p) =>
+        p.activo &&
+        !p.deleted_at &&
+        (p.nombre.toLowerCase().includes(term) ||
+          p.descripcion.toLowerCase().includes(term) ||
+          p.franquicia.toLowerCase().includes(term) ||
+          p.tipo_prenda.toLowerCase().includes(term))
+    );
+
+    if (results.length < 1) {
+      setNoResult(true);
+      setSearchItems([]);
+    } else {
+      setNoResult(false);
+      setSearchItems(results.slice(0, 4));
+      setMoreThanFour(results.length > 4);
+    }
   };
 
   const handleChange = (e: React.FormEvent<HTMLInputElement>) => {
@@ -74,7 +60,7 @@ export default function SearchForm() {
   return (
     <>
       <div className="">
-        <button type="button" aria-label="Search" onClick={openModal}>
+        <button type="button" aria-label="Buscar" onClick={openModal}>
           <SearchIcon />
         </button>
       </div>
@@ -97,16 +83,8 @@ export default function SearchForm() {
               leaveFrom="opacity-100"
               leaveTo="opacity-0"
             >
-              <Dialog.Overlay className="fixed inset-0 bg-gray500 opacity-50" />
+              <Dialog.Overlay className="fixed inset-0 bg-black opacity-60" />
             </Transition.Child>
-
-            {/* This element is to trick the browser into centering the modal contents. */}
-            {/* <span
-              className="inline-block h-screen align-middle"
-              aria-hidden="true"
-            >
-              &#8203;
-            </span> */}
             <Transition.Child
               as={Fragment}
               enter="ease-linear duration-400"
@@ -116,13 +94,16 @@ export default function SearchForm() {
               leaveFrom="translate-y-0"
               leaveTo="-translate-y-full"
             >
-              <div className="relative translate-y inline-block w-full pt-6 pb-12 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl">
+              <div
+                className="relative translate-y inline-block w-full pt-6 pb-12 overflow-hidden text-left align-middle transition-all transform shadow-xl"
+                style={{ backgroundColor: "var(--color-midnight-ink)" }}
+              >
                 <div className="app-max-width app-x-padding">
-                  <div className="w-3/5 m-auto">
+                  <div className="w-full sm:w-3/5 m-auto">
                     <div className="flex justify-end mb-8">
                       <button
                         type="button"
-                        className="outline-none focus:outline-none text-2xl"
+                        className="outline-none focus:outline-none text-2xl text-faded-concrete hover:text-electric-lime transition-colors"
                         onClick={closeModal}
                       >
                         &#10005;
@@ -132,45 +113,48 @@ export default function SearchForm() {
                       className="mt-2 flex items-center"
                       onSubmit={handleSubmit}
                     >
-                      {isFetching ? (
-                        <Loading />
-                      ) : (
-                        <SearchIcon extraClass="text-gray300 w-8 h-8" />
-                      )}
+                      <SearchIcon extraClass="text-faded-concrete w-8 h-8" />
                       <input
                         type="search"
-                        placeholder={t("search_anything")}
-                        className="px-4 py-2 w-full focus:outline-none text-2xl"
+                        placeholder="Buscar productos..."
+                        className="px-4 py-2 w-full focus:outline-none text-2xl bg-transparent text-white placeholder-faded-concrete"
                         onChange={handleChange}
                       />
                     </form>
-                    <div className="border-t-2 border-gray300"></div>
+                    <div className="border-t border-dark-border mt-2"></div>
                   </div>
                   {noResult ? (
-                    <div className="flex justify-center mt-8">
-                      <span>{t("no_result")}</span>
+                    <div className="flex flex-col items-center justify-center mt-8">
+                      <span className="text-4xl mb-2">🔍</span>
+                      <span className="text-faded-concrete">
+                        No se encontraron productos
+                      </span>
                     </div>
                   ) : (
                     <div className="text-center">
                       <div
-                        className="grid gap-x-4 justify-center my-8"
+                        className="grid gap-x-4 gap-y-6 justify-center my-8"
                         style={{
                           gridTemplateColumns:
-                            "repeat( auto-fit, minmax(120px, 170px) )",
+                            "repeat( auto-fit, minmax(140px, 200px) )",
                         }}
                       >
                         {searchItems.map((item) => (
-                          <Card key={item.id} item={item} />
+                          <div key={item.id} onClick={closeModal}>
+                            <ProductCard product={item} />
+                          </div>
                         ))}
                       </div>
                       {moreThanFour && (
-                        <GhostButton
-                          onClick={() =>
-                            router.push(`/search?q=${searchValue}`)
-                          }
+                        <button
+                          onClick={() => {
+                            closeModal();
+                            router.push(`/search?q=${searchValue}`);
+                          }}
+                          className="btn-pill-accent text-sm"
                         >
-                          {t("view_all")}
-                        </GhostButton>
+                          Ver todos los resultados
+                        </button>
                       )}
                     </div>
                   )}

@@ -4,10 +4,29 @@
 
 .imageContainer {
   @apply relative overflow-hidden mb-1;
+  border-radius: var(--radius-cards);
+  border: 1px solid transparent;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover .imageContainer {
+  border-color: var(--color-electric-lime);
+  box-shadow: 0 0 20px rgba(205, 251, 82, 0.1);
 }
 
 .addBtn {
-  @apply hidden sm:block bg-white text-gray400 hover:text-gray100 hover:bg-gray500 font-medium whitespace-nowrap px-4 py-2 mx-auto absolute bottom-4 md:-bottom-10 right-1/2 transform translate-x-1/2 transition-all duration-500;
+  @apply hidden sm:block font-medium whitespace-nowrap px-4 py-2 mx-auto absolute bottom-4 md:-bottom-10 right-1/2 transform translate-x-1/2 transition-all duration-500;
+  background-color: var(--color-electric-lime);
+  color: var(--color-midnight-ink);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 12px;
+  border-radius: 9999px;
+}
+
+.addBtn:hover {
+  box-shadow: 0 0 15px rgba(205, 251, 82, 0.4);
 }
 
 .addBtn:focus {
@@ -19,5 +38,11 @@
 }
 
 .itemName {
-  @apply text-xs sm:text-base block no-underline text-gray500 mb-1 truncate;
+  @apply text-xs sm:text-base block no-underline mb-1 truncate;
+  color: var(--color-ghost-white);
+  transition: color 0.2s ease;
+}
+
+.itemName:hover {
+  color: var(--color-electric-lime);
 }
